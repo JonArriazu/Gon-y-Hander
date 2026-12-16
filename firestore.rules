@@ -1,0 +1,155 @@
+rules_version = '2';
+// Reglas de seguridad de Gon y Hander.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function dentro() { return request.auth != null; }
+    function ruta(p) { return path('/databases/' + database + '/documents/' + p); }
+    function admin() { return dentro() && request.auth.uid in ['9f5YWOdUnGdi60i373wLLOhFOJv1', 'K57VEc6MzNWXPme5pH2T8dPAXU53']; }
+    function alta() { return dentro() && !exists(ruta('bajas/' + request.auth.uid)); }
+    function cuentaReal() { return alta() && request.auth.token.firebase.sign_in_provider != 'anonymous'; }
+    function nombreOk(n) { return n is string && n.size() > 0 && n.size() <= 24; }
+    function fechaOk(f) { return f is string && f.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$'); }
+    function t0(f) { let x = f.split('-'); return timestamp.date(int(x[0]), int(x[1]), int(x[2])); }
+    // el día f en Europe/Madrid empieza entre 1 y 2 h antes que en UTC
+    function yaEmpezo(f) { return request.time > t0(f) - duration.value(3, 'h'); }
+    function antesDe(f, horas) { return request.time < t0(f) + duration.value(horas, 'h'); }
+    // un día de Madrid acaba a las 22-23 h UTC: los resultados se aceptan hasta las 24 h UTC y luego el día queda cerrado
+    function cerrado(f) { return request.time >= t0(f) + duration.value(24, 'h'); }
+    function v(l, i) { return i < l.size() ? l[i] : 0; }
+    function suma(l) { return v(l, 0) + v(l, 1) + v(l, 2) + v(l, 3) + v(l, 4) + v(l, 5) + v(l, 6) + v(l, 7) + v(l, 8) + v(l, 9); }
+    function pts(p) { return p is int && p >= 0 && p <= 100; }
+    function diez(l) {
+      return l is list && l.size() == 10 && pts(l[0]) && pts(l[1]) && pts(l[2]) && pts(l[3]) && pts(l[4])
+        && pts(l[5]) && pts(l[6]) && pts(l[7]) && pts(l[8]) && pts(l[9]);
+    }
+    // historia: 100 puntos con un error de ±5 años; fuera, 100·e^(−(error−5)/escala)
+    function escala(modo, a) {
+      return modo == 'his-fotos' ? (a >= 1950 ? 8.0 : (a >= 1900 ? 12.0 : 20.0))
+        : (a >= 1900 ? 5.0 : (a >= 1800 ? 15.0 : (a >= 1500 ? 40.0 : 100.0)));
+    }
+    function ptsAnio(modo, r, a) {
+      let e = math.abs(r - a);
+      return e <= 5 ? 100 : math.round(100.0 * math.pow(2.718281828459045, -1.0 * (e - 5) / escala(modo, a)));
+    }
+    function okR(modo, rs, r, a, i) { return i >= a.size() || (r[i] is int && rs[i] is int && math.abs(rs[i] - ptsAnio(modo, r[i], a[i])) <= 1); }
+
+    // ------------------------------------------------------------ jugadores: nombre público
+    match /jugadores/{uid} {
+      allow read: if dentro();
+      allow write: if cuentaReal() && request.auth.uid == uid && request.resource.data.keys().hasOnly(['nombre', 'ts']) && nombreOk(request.resource.data.nombre);
+      allow delete: if admin();
+    }
+    // correo de cada cuenta (para restablecer la contraseña desde administración)
+    match /privado/{uid} {
+      allow read: if admin() || (dentro() && request.auth.uid == uid);
+      allow write: if cuentaReal() && request.auth.uid == uid && request.resource.data.email == request.auth.token.email;
+      allow delete: if admin();
+    }
+    match /bajas/{uid} {
+      allow read: if admin() || (dentro() && request.auth.uid == uid);
+      allow write: if admin();
+    }
+    // progreso de Geografía de cada cuenta (temario, récords, logros…)
+    match /progreso/{uid} {
+      allow read, write: if alta() && request.auth.uid == uid;
+      allow delete: if admin();
+    }
+
+    // ------------------------------------------------------------ retos de Historia
+    match /retos/{id} {
+      allow read: if dentro();
+      // el reto de Sucesos lo crea el primer jugador del día; los de Fotos se pregeneran (tools/)
+      allow create: if cuentaReal() && id.matches('^his-sucesos_[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && yaEmpezo(id.split('_')[1]) && antesDe(id.split('_')[1], 23)
+        && request.resource.data.keys().hasOnly(['items']) && request.resource.data.items is list && request.resource.data.items.size() == 10
+        && existsAfter(ruta('soluciones/' + id));
+    }
+    match /soluciones/{id} {
+      // solo se ve después de haber fijado las respuestas
+      // días cerrados: ya no son secreto (sirven para los duelos de Fotos)
+      allow read: if dentro() && (exists(ruta('dias/' + id + '/envios/' + request.auth.uid)) || cerrado(id.split('_')[1]));
+      allow create: if cuentaReal() && id.matches('^his-sucesos_') && !exists(ruta('retos/' + id)) && existsAfter(ruta('retos/' + id))
+        && request.resource.data.keys().hasOnly(['anios']) && request.resource.data.anios is list && request.resource.data.anios.size() == 10;
+    }
+    match /usados/{h} {
+      allow read: if dentro();
+      allow create: if cuentaReal() && request.resource.data.keys().hasOnly(['fecha']) && fechaOk(request.resource.data.fecha)
+        && existsAfter(ruta('retos/his-sucesos_' + request.resource.data.fecha));
+    }
+    match /fotos/{h} { allow read, write: if false; }
+    // fotos apartadas para duelos (no salen en el reto diario): públicas
+    match /duelos_fotos/{d} { allow read: if dentro(); }
+
+    // ------------------------------------------------------------ respuestas de cada reto (año o km de cada pregunta)
+    match /dias/{dia}/envios/{uid} {
+      function f() { return dia.split('_')[1]; }
+      // las de un día solo las ve quien lo ha jugado (o todos, cuando el día ha terminado)
+      allow read: if admin() || (dentro() && (request.auth.uid == uid || cerrado(f())
+        || exists(ruta('resultados/' + dia + '_' + request.auth.uid)) || exists(ruta('dias/' + dia + '/envios/' + request.auth.uid))));
+      allow create: if cuentaReal() && request.auth.uid == uid && fechaOk(f()) && yaEmpezo(f())
+        && request.resource.data.keys().hasOnly(['respuestas', 'uid', 'ts']) && request.resource.data.uid == uid
+        && request.resource.data.respuestas is list && request.resource.data.respuestas.size() <= 10
+        && (dia.matches('^geo-')
+          ? (antesDe(f(), 24) && existsAfter(ruta('resultados/' + dia + '_' + uid)))
+          : exists(ruta('retos/' + dia)) && request.resource.data.respuestas.size() == get(ruta('retos/' + dia)).data.items.size());
+      allow delete: if admin();
+    }
+
+    // ------------------------------------------------------------ resultados de los retos diarios (cuentan en la clasificación)
+    match /resultados/{id} {
+      allow read: if dentro();
+      allow create: if cuentaReal() && resultadoOk(id, request.resource.data);
+      allow delete: if admin();
+    }
+    function resultadoOk(id, d) {
+      return d.keys().hasOnly(['modo', 'fecha', 'uid', 'nombre', 'puntos', 'rondas', 'ts']) && d.uid == request.auth.uid
+        && fechaOk(d.fecha) && id == d.modo + '_' + d.fecha + '_' + d.uid && nombreOk(d.nombre) && d.ts == request.time
+        && d.puntos is int && yaEmpezo(d.fecha)
+        && (d.modo in ['geo-mapa', 'geo-fotos'] ? geoOk(d) : (d.modo in ['his-sucesos', 'his-fotos'] && hisOk(d)));
+    }
+    // geografía: los puntos se calculan en el aparato (distancia en el mapa)
+    function geoOk(d) { return antesDe(d.fecha, 24) && diez(d.rondas) && d.puntos == suma(d.rondas); }
+    // historia: se recalculan con las respuestas fijadas y la solución
+    function hisOk(d) {
+      let dia = d.modo + '_' + d.fecha;
+      let a = get(ruta('soluciones/' + dia)).data.anios;
+      let r = get(ruta('dias/' + dia + '/envios/' + d.uid)).data.respuestas;
+      let rs = d.rondas;
+      return antesDe(d.fecha, 24) && rs is list && rs.size() == a.size() && r.size() == a.size()
+        && okR(d.modo, rs, r, a, 0) && okR(d.modo, rs, r, a, 1) && okR(d.modo, rs, r, a, 2) && okR(d.modo, rs, r, a, 3) && okR(d.modo, rs, r, a, 4)
+        && okR(d.modo, rs, r, a, 5) && okR(d.modo, rs, r, a, 6) && okR(d.modo, rs, r, a, 7) && okR(d.modo, rs, r, a, 8) && okR(d.modo, rs, r, a, 9)
+        && (a.size() == 10 ? d.puntos == suma(rs) : (a.size() == 5 && d.puntos == suma(rs) * 2));
+    }
+
+    // ------------------------------------------------------------ ligas: grupos con código que filtran la clasificación
+    match /ligas/{c} {
+      allow get: if dentro();
+      allow create: if cuentaReal() && c.matches('^[A-Z0-9]{6}$') && request.resource.data.creador == request.auth.uid
+        && request.resource.data.nombre is string && request.resource.data.nombre.size() > 0 && request.resource.data.nombre.size() <= 30;
+      match /miembros/{uid} {
+        allow read: if dentro() && exists(ruta('ligas/' + c + '/miembros/' + request.auth.uid));
+        allow create, update: if cuentaReal() && uid == request.auth.uid && nombreOk(request.resource.data.nombre) && exists(ruta('ligas/' + c));
+        allow delete: if dentro() && (uid == request.auth.uid || admin());
+      }
+    }
+    match /{ruta=**}/miembros/{uid} { allow read: if admin(); }
+
+    // ------------------------------------------------------------ retos privados (su clasificación no cuenta en la general)
+    match /duelos/{d} {
+      allow read: if dentro();
+      allow create: if cuentaReal() && request.resource.data.creador == request.auth.uid && request.resource.data.modo is string
+        && request.resource.data.cfg is string && request.resource.data.cfg.size() < 2000 && nombreOk(request.resource.data.nombre);
+      match /respuestas/{uid} {
+        allow read: if dentro();
+        allow create: if alta() && uid == request.auth.uid && nombreOk(request.resource.data.nombre)
+          && (!('rondas' in request.resource.data) || (request.resource.data.rondas is list && request.resource.data.rondas.size() <= 150))
+          && (!('p' in request.resource.data) || (request.resource.data.p is list && request.resource.data.p.size() <= 150));
+        allow delete: if admin();
+      }
+    }
+    match /{ruta=**}/respuestas/{uid} { allow read: if admin(); }
+    match /{ruta=**}/envios/{uid} { allow read: if admin(); }
+
+    match /{todo=**} { allow read, write: if false; }
+  }
+}

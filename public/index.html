@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Gon y Hander</title>
+  <meta name="description" content="Retos diarios de geografía e historia.">
+  <meta property="og:title" content="Gon y Hander">
+  <meta property="og:description" content="Retos diarios de geografía e historia. ¿Me superas?">
+  <meta name="theme-color" content="#f3f1ec">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icono.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="estilos.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body data-vista="inicio">
+  <header class="barra">
+    <button class="logo" data-ir="inicio" aria-label="Inicio"><span class="marca"><b class="lg">G</b>on <span class="y">y</span> <b class="lh">H</b>ander</span></button>
+    <nav class="nav" aria-label="Secciones">
+      <button data-ir="inicio" class="activo">Inicio</button>
+      <button data-ir="marcador">Clasificación</button>
+      <button data-ir="retos">Retos</button>
+      <button data-ir="perfil">Perfil</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ============================================================ PORTADA: elegir juego -->
+    <section id="vInicio" class="vista activa">
+      <div id="iJuegos" class="juegos"></div>
+    </section>
+
+    <!-- ============================================================ GEOGRAFÍA -->
+    <section id="vGeo" class="vista juego-geo">
+      <div class="cab-vista"><button class="volver" data-ir="inicio" aria-label="Volver">‹</button><span class="letra-grande">G</span><h1>Geografía</h1></div>
+      <div id="gCuerpo"></div>
+    </section>
+
+    <!-- ============================================================ HISTORIA -->
+    <section id="vHis" class="vista juego-his">
+      <div class="cab-vista"><button class="volver" data-ir="inicio" aria-label="Volver">‹</button><span class="letra-grande">H</span><h1>Historia</h1></div>
+      <div id="hCuerpo"></div>
+    </section>
+
+    <!-- ============================================================ HISTORIA: partida -->
+    <section id="vHjuego" class="vista juego-his">
+      <div class="cab-vista"><button class="volver" data-ir="his" aria-label="Volver">‹</button><span class="letra-grande">H</span><h1 id="hjModo"></h1><span class="suave" id="hjFecha"></span></div>
+      <div id="hjCuerpo" class="hj"></div>
+    </section>
+
+    <!-- ============================================================ CLASIFICACIÓN -->
+    <section id="vMarcador" class="vista">
+      <div id="mTabs" class="tabs-modo" role="tablist"></div>
+      <div class="m-filtros"><div id="mPeriodo" class="segmento"></div><div id="mLiga" class="m-liga"></div></div>
+      <div id="mAcceso"></div>
+      <div id="mCuerpo"></div>
+    </section>
+
+    <!-- ============================================================ RETOS PRIVADOS -->
+    <section id="vRetos" class="vista">
+      <div id="rtCuerpo"></div>
+    </section>
+
+    <!-- ============================================================ ADMINISTRACIÓN -->
+    <section id="vAdmin" class="vista">
+      <div class="cab-vista"><button class="volver" data-ir="perfil" aria-label="Volver">‹</button><h1>Administración</h1></div>
+      <div id="aCuerpo" class="admin"></div>
+    </section>
+
+    <!-- ============================================================ GEOGRAFÍA: MODOS EXTRA -->
+    <section id="vExtra" class="vista juego-geo">
+      <div class="cab-vista"><button class="volver" data-ir="geo" aria-label="Volver">‹</button><span class="letra-grande">G</span><h1>Modos de juego extra</h1></div>
+      <nav class="zonas" id="zonasInicio" aria-label="Zona de juego"></nav>
+      <div class="modos">
+        <button class="modo" data-modo="localiza"><span class="modo-ico">📍</span><b>Kokatu</b><span>Pon la chincheta donde está.</span></button>
+        <button class="modo" data-modo="fotos"><span class="modo-ico">📷</span><b>Fotos</b><span>Sitúa la foto en el mapa.</span></button>
+        <button class="modo" data-modo="test"><span class="modo-ico">📝</span><b>Test</b><span>Fallo −⅓, como en la oposición.</span></button>
+        <button class="modo" data-modo="crono"><span class="modo-ico">⏱️</span><b>Contrarreloj</b><span>90 segundos.</span></button>
+        <button class="modo" data-modo="repaso"><span class="modo-ico">🔁</span><b>Repaso</b><span id="repasoTxt">Lo que fallas vuelve.</span></button>
+        <button class="modo" data-ir="estudio"><span class="modo-ico">🗺️</span><b>Estudiar</b><span>Mapa con todas las capas.</span></button>
+      </div>
+      <article class="tarjeta">
+        <div class="cab-sec"><h3 id="tituloDominio">Tu dominio del temario</h3><button class="enlace" data-ir="perfil">Detalle</button></div>
+        <div id="resumenTemas" class="barras"></div>
+      </article>
+      <p class="pie">Datos: <a href="https://idena.navarra.es" target="_blank" rel="noopener">IDENA · Gobierno de Navarra</a> (CC BY 4.0) y <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL). Fotos y efemérides: Wikimedia Commons y Wikipedia.</p>
+    </section>
+
+    <!-- ============================================================ GEOGRAFÍA: partida en el mapa -->
+    <section id="vJuego" class="vista vista-mapa">
+      <div class="juego-cab">
+        <div class="juego-info">
+          <p class="etiqueta" id="jRonda">Ronda 1 de 10</p>
+          <h2 id="jObjetivo">—</h2>
+          <p id="jCat" class="cat-chip"></p>
+        </div>
+        <div class="marcador"><b id="jPuntos">0</b><small id="jMax">/ 1000</small></div>
+        <div class="crono-barra" id="jCrono" hidden><i></i></div>
+      </div>
+      <div class="mapa-caja" id="cajaJuego">
+        <div class="mapa-ctrl">
+          <button data-z="in" aria-label="Acercar">+</button>
+          <button data-z="out" aria-label="Alejar">−</button>
+          <button data-z="todo" aria-label="Ver toda la zona">⤢</button>
+          <button data-z="capas" aria-label="Capas de ayuda" class="b-capas">◫</button>
+          <button data-pc aria-label="Pantalla completa" class="b-pc"></button>
+        </div>
+        <div class="capas-pop" hidden></div>
+        <figure id="jFoto" class="foto-juego" hidden>
+          <button type="button" class="foto-btn" id="jFotoBtn" aria-label="Ampliar la foto"><img id="jFotoImg" alt="Foto del lugar que hay que situar en el mapa" decoding="async"></button>
+          <button type="button" class="foto-lupa" id="jFotoLupa" aria-label="Ver la foto a pantalla completa" title="Ver la foto a pantalla completa"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M10.5 7.5v6M7.5 10.5h6"/></svg></button>
+          <figcaption id="jFotoPie"></figcaption>
+        </figure>
+        <div class="visor" id="visor" hidden role="dialog" aria-modal="true" aria-label="Foto ampliada">
+          <img id="visorImg" alt="Foto del lugar que hay que situar en el mapa" draggable="false">
+          <div class="visor-barra">
+            <button type="button" id="visorMas" aria-label="Acercar">+</button>
+            <button type="button" id="visorMenos" aria-label="Alejar">−</button>
+            <button type="button" id="visorCerrar" aria-label="Cerrar la foto">✕</button>
+          </div>
+          <p class="visor-pie" id="visorPie"></p>
+        </div>
+        <p class="ayuda-mapa" id="jAyuda">Toca el mapa para poner la chincheta.</p>
+      </div>
+      <div class="juego-pie">
+        <div id="jResultado" class="resultado" hidden></div>
+        <div class="acciones">
+          <button class="sec" id="jSalir">Salir</button>
+          <button class="pri" id="jAccion" disabled>Confirmar</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ GEOGRAFÍA: test -->
+    <section id="vTest" class="vista">
+      <div class="test-cab">
+        <p class="etiqueta" id="tNum">Pregunta 1 de 20</p>
+        <div class="test-marca"><span id="tAciertos">0 ✓</span><span id="tFallos">0 ✗</span><span id="tReloj" hidden>00:00</span></div>
+      </div>
+      <div class="test-cuerpo">
+        <div class="test-preg">
+          <p class="cat-chip" id="tTema"></p>
+          <h2 id="tPregunta"></h2>
+          <div id="tOpciones" class="opciones"></div>
+          <div id="tExp" class="explicacion" hidden></div>
+          <div class="acciones">
+            <button class="sec" id="tSalir">Salir</button>
+            <button class="sec" id="tBlanco">En blanco</button>
+            <button class="pri" id="tSiguiente" hidden>Siguiente</button>
+          </div>
+        </div>
+        <div class="mapa-caja test-mapa" id="cajaTest" hidden><div class="mapa-ctrl"><button data-pc aria-label="Pantalla completa" class="b-pc"></button></div></div>
+      </div>
+    </section>
+
+    <!-- ============================================================ GEOGRAFÍA: resumen de partida -->
+    <section id="vResumen" class="vista">
+      <article class="tarjeta resumen">
+        <button data-pc aria-label="Pantalla completa" class="b-pc tarj esquina"></button>
+        <p class="etiqueta" id="rModo"></p>
+        <p class="gran-num" id="rTotal"></p>
+        <h2 id="rTitulo"></h2>
+        <p id="rPulla" class="pulla grande" hidden></p>
+        <p id="rNota" class="suave"></p>
+        <div id="rRondas" class="rondas"></div>
+        <div id="rDuelo"></div>
+        <div id="rLogros"></div>
+        <div class="acciones centro envolver">
+          <button class="pri" id="rCompartir">Retar a alguien</button>
+          <button class="sec" id="rOtra">Jugar otra</button>
+          <button class="sec" id="rVolver">Volver</button>
+        </div>
+      </article>
+      <article class="tarjeta" id="rHoyCaja" hidden><h3>Hoy</h3><div id="rHoy"></div></article>
+      <article class="tarjeta" id="rFallosCaja" hidden>
+        <h3>Para repasar</h3>
+        <ul id="rFallos" class="lista-fichas"></ul>
+      </article>
+    </section>
+
+    <!-- ============================================================ GEOGRAFÍA: estudiar -->
+    <section id="vEstudio" class="vista vista-mapa estudio">
+      <aside class="estudio-lado">
+        <nav class="zonas" id="zonasEstudio" aria-label="Zona"></nav>
+        <div class="chips" id="eTemas"></div>
+        <input type="search" id="eBuscar" placeholder="Buscar…" autocomplete="off">
+        <ul id="eLista" class="lista-fichas compacta"></ul>
+      </aside>
+      <div class="mapa-caja" id="cajaEstudio">
+        <div class="mapa-ctrl">
+          <button data-z="in" aria-label="Acercar">+</button>
+          <button data-z="out" aria-label="Alejar">−</button>
+          <button data-z="todo" aria-label="Ver toda la zona">⤢</button>
+          <button data-z="capas" aria-label="Capas de ayuda" class="b-capas">◫</button>
+          <button data-pc aria-label="Pantalla completa" class="b-pc"></button>
+        </div>
+        <div class="capas-pop" hidden></div>
+        <div id="eFicha" class="ficha" hidden></div>
+      </div>
+    </section>
+
+    <!-- ============================================================ PERFIL -->
+    <section id="vPerfil" class="vista">
+      <article class="tarjeta perfil-fuera" id="pFuera" hidden>
+        <h2>Entra para jugar</h2>
+        <div id="pAcceso"></div>
+      </article>
+      <div id="pDentro" hidden>
+        <article class="tarjeta perfil-cab">
+          <div class="perfil-id">
+            <div class="avatar" id="pAvatar"></div>
+            <div><h2 id="pNombreVer"></h2><p class="suave peque" id="pEmail"></p></div>
+          </div>
+        </article>
+        <article class="tarjeta"><h3>Retos diarios</h3><div id="pRetos"></div></article>
+        <h2 class="titulo-sec juego-geo"><span class="letra">G</span> Geografía</h2>
+        <article class="tarjeta"><div class="stats" id="pStats"></div></article>
+        <div class="dos-col">
+          <article class="tarjeta"><h3>Dominio por tema</h3><div id="pTemas" class="barras grande"></div></article>
+          <article class="tarjeta"><h3>Lo que más te cuesta</h3><ul id="pPeores" class="lista-fichas"></ul></article>
+        </div>
+        <article class="tarjeta"><h3>Logros <span class="suave" id="pLogrosN"></span></h3><div id="pLogros" class="logros"></div></article>
+        <article class="tarjeta"><h3>Récords y últimas partidas</h3><div id="pRecords" class="records"></div><ul id="pHist" class="hist"></ul></article>
+        <article class="tarjeta">
+          <h3>Ajustes</h3>
+          <label class="campo">Nombre <input id="pNombre" maxlength="20" placeholder="Tu nombre o mote"></label>
+          <div class="acciones izq envolver" id="pClave"></div>
+          <div id="pCuenta" class="cuenta"></div>
+          <div class="acciones izq envolver">
+            <button class="sec" id="pExportar">Copiar copia de seguridad</button>
+            <button class="sec" id="pImportar">Restaurar copia</button>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============================================================ DIÁLOGOS -->
+  <dialog id="dlgConfig" class="dialogo">
+    <form method="dialog">
+      <h2 id="cTitulo">Kokatu</h2>
+      <p class="suave" id="cDesc"></p>
+      <fieldset id="cTemasCaja">
+        <legend>Temas</legend>
+        <div class="chips" id="cTemas"></div>
+        <div class="acciones izq"><button type="button" class="enlace" id="cTodos">Todos</button><button type="button" class="enlace" id="cNinguno">Ninguno</button></div>
+      </fieldset>
+      <div class="fila">
+        <label class="campo" id="cRondasCaja">Rondas
+          <select id="cRondas"><option>5</option><option selected>10</option><option>20</option></select>
+        </label>
+        <label class="campo" id="cPregCaja">Preguntas
+          <select id="cPreg"><option>10</option><option selected>20</option><option>40</option><option value="150">150 (simulacro)</option></select>
+        </label>
+        <label class="campo" id="cNivelCaja">Nivel
+          <select id="cNivel"><option value="facil">Fácil</option><option value="inter" selected>Intermedio</option><option value="dificil">Difícil</option><option value="experto">Experto</option></select>
+        </label>
+        <label class="campo chk" id="cRelojCaja"><input type="checkbox" id="cReloj"> Tiempo de examen (1 min/pregunta)</label>
+      </div>
+      <div class="acciones">
+        <button value="cancelar" class="sec">Cancelar</button>
+        <button value="ok" class="pri" id="cEmpezar">Empezar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dlgNombre" class="dialogo">
+    <form method="dialog">
+      <h2>¿Cómo te llamas?</h2>
+      <input id="nNombre" maxlength="20" required placeholder="Nombre o mote">
+      <div class="acciones"><button value="cancelar" class="sec" formnovalidate>Cancelar</button><button value="ok" class="pri">Guardar</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="dlgReto" class="dialogo">
+    <form method="dialog">
+      <h2 id="drTitulo"></h2>
+      <div id="drCuerpo"></div>
+      <div class="acciones"><button value="no" class="sec">Ahora no</button><button value="ok" class="pri" id="drAceptar">Jugar</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="dlgLiga" class="dialogo">
+    <form method="dialog">
+      <h2>Ligas</h2>
+      <div id="lActual" class="liga-actual" hidden>
+        <p><b id="lActualN"></b> · código <code id="lActualC"></code></p>
+        <div class="acciones izq"><button value="invitar" class="sec">Invitar</button><button value="salir" class="enlace peligro">Salir</button></div>
+      </div>
+      <label class="campo">Unirme con un código <input id="lCodigo" maxlength="8" placeholder="K7M2QX" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+      <div class="acciones izq"><button value="unir" class="pri">Unirme</button></div>
+      <label class="campo separado">Crear una liga <input id="lNombre" maxlength="30" placeholder="Nombre" autocomplete="off"></label>
+      <div class="acciones izq"><button value="crear" class="sec">Crear</button></div>
+      <div class="acciones"><button value="cancelar" class="sec" formnovalidate>Cerrar</button></div>
+    </form>
+  </dialog>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
