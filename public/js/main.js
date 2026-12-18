@@ -6,6 +6,7 @@ import * as P from "./portada.js";
 import * as M from "./marcador.js";
 import * as R from "./desafios.js";
 import * as HIS from "./historia.js";
+import { arrancar as animar } from "./animaciones.js";
 
 // el motor de Geografía (mapas y datos) se carga en segundo plano
 let geoP = null;
@@ -72,6 +73,7 @@ window.addEventListener("hashchange", revisarEnlace);
 
 // ---------------------------------------------------------------- arranque
 ir("inicio");
+try { animar(); } catch (e) { console.warn(e); document.body.classList.remove("intro"); }
 ON.comprobarCuenta().then(async (ok) => {
   if (ok) return;
   await ON.salirCuenta().catch(() => {});

@@ -7,9 +7,12 @@
   <meta name="description" content="Retos diarios de geografía e historia.">
   <meta property="og:title" content="Gon y Hander">
   <meta property="og:description" content="Retos diarios de geografía e historia. ¿Me superas?">
-  <meta name="theme-color" content="#f3f1ec">
+  <meta name="theme-color" content="#ffffff">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icono.svg" type="image/svg+xml">
+  <link rel="preload" href="fuentes/oswald.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fuentes/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fuentes/tasa-orbiter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="estilos.css">
   <script type="module" src="js/main.js"></script>
 </head>
@@ -27,7 +30,110 @@
   <main>
     <!-- ============================================================ PORTADA: elegir juego -->
     <section id="vInicio" class="vista activa">
-      <div id="iJuegos" class="juegos"></div>
+      <div class="hero">
+        <div class="image_wrap" aria-hidden="true">
+          <div class="content_img-wrap"><img src="img/portada/urbasa.webp" alt="" class="content_img"></div>
+          <div class="content_img-wrap"><img src="img/portada/lumbier.webp" alt="" class="content_img"></div>
+          <div class="content_img-wrap"><img src="img/portada/puente.webp" alt="" class="content_img"></div>
+          <div class="content_img-wrap"><img src="img/portada/irati.webp" alt="" class="content_img"></div>
+          <div class="content_img-wrap"><img src="img/portada/castillo.webp" alt="" class="content_img"></div>
+          <div class="content_img-wrap"><img src="img/portada/ujue.webp" alt="" class="content_img"></div>
+          <div class="content_img-wrap"><img src="img/portada/olite.webp" alt="" class="content_img"></div>
+          <div class="cortina"><i></i></div>
+        </div>
+        <div class="hero-container">
+          <div class="logo-holder">
+            <h1 class="logo-hero-text" aria-label="Gon y Hander"><span>Gon</span> <span>y</span> <span>Hander</span></h1>
+            <div class="hero-links-holder">
+              <div class="hero-content">
+                <div class="hero-content-holder">
+                  <div class="animate-on-load"><div class="small-text">Geografía</div></div>
+                  <div class="animate-on-load"><div class="small-text">Historia</div></div>
+                  <div class="animate-on-load"><div class="small-text">Retos diarios</div></div>
+                  <div class="animate-on-load"><div class="small-text">Ligas y duelos</div></div>
+                </div>
+                <div class="hero-content-holder">
+                  <div class="animate-on-load"><div class="small-text">Zonas</div></div>
+                  <div class="animate-on-load"><div class="small-text">Nafarroa</div></div>
+                  <div class="animate-on-load"><div class="small-text">Iruñerria</div></div>
+                  <div class="animate-on-load"><div class="small-text">Alde Zaharra</div></div>
+                </div>
+              </div>
+              <div class="hero-content no-gird">
+                <div class="hero-content-holder right">
+                  <div class="animate-on-load"><button class="small-link" data-ir="marcador"><span class="small-text">Clasificación ↗</span></button></div>
+                  <div class="animate-on-load"><button class="small-link" data-ir="retos"><span class="small-text">Retos ↗</span></button></div>
+                  <div class="animate-on-load"><button class="small-link" data-ir="perfil"><span class="small-text">Perfil ↗</span></button></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="hero-paragraph-holder">
+            <div class="animate-on-load"><h2 class="h5-style">Retos diarios de geografía e historia para jugar con los amigos.</h2></div>
+            <div class="hero-paragraph-container">
+              <div class="animate-on-load"><p>Cada día, cuatro retos de diez preguntas: sitúa lugares y fotos en el mapa de Navarra y adivina el año de sucesos y fotos antiguas. Mismo reto para todos, una clasificación.</p></div>
+              <div class="hero-button-holder">
+                <div class="animate-on-load"><a href="#iJuegos" class="boton" id="iJugar"><span class="boton-textos"><span>Jugar hoy</span><span>Jugar hoy</span></span><svg class="boton-flecha" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a></div>
+                <div class="animate-on-load"><button class="boton secundario" data-ir="marcador"><span class="boton-textos"><span>Clasificación</span><span>Clasificación</span></span><i class="punto"></i></button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="seccion">
+        <div class="linea"></div>
+        <div class="grid-title">
+          <div class="grid-title-container">
+            <div class="fade-in-on-scroll"><p class="paragraph-title">Retos de hoy</p></div>
+            <div class="fade-in-on-scroll"><h2 class="h4-style palabras">Dos juegos, cuatro retos cada día y una clasificación que no perdona.</h2></div>
+          </div>
+          <div class="fade-in-on-scroll"><p class="paragraph-title">elige juego</p></div>
+        </div>
+        <div id="iJuegos" class="juegos"></div>
+      </div>
+
+      <div class="seccion">
+        <div class="grid-title">
+          <div class="grid-title-container">
+            <div class="fade-in-on-scroll"><p class="paragraph-title">Cómo se juega</p></div>
+            <div class="fade-in-on-scroll"><h2 class="h4-style palabras">Diez preguntas, cien puntos cada una. Cuanto más cerca, más puntos.</h2></div>
+          </div>
+          <div class="fade-in-on-scroll"><p>En el mapa cuentan los kilómetros de error; en historia, los años. Cada reto reparte puntos de temporada según tu puesto del día.</p></div>
+        </div>
+        <div class="services" id="iServicios">
+          <div class="services-text-holder">
+            <p class="paragraph-title blanco">Los cuatro retos</p>
+            <div class="services-text-container">
+              <button class="services-text on" data-modo="geo-mapa" data-img="0"><span class="h2-style">Mapa</span><small>( Geografía )</small></button>
+              <button class="services-text" data-modo="geo-fotos" data-img="1"><span class="h2-style">Fotos</span><small>( Geografía )</small></button>
+              <button class="services-text" data-modo="his-sucesos" data-img="2"><span class="h2-style">Sucesos</span><small>( Historia )</small></button>
+              <button class="services-text" data-modo="his-fotos" data-img="3"><span class="h2-style">Fotos antiguas</span><small>( Historia )</small></button>
+            </div>
+            <div class="yellow-box"><p class="paragraph-title">Hoy</p></div>
+          </div>
+          <div class="services-images-holder" aria-hidden="true">
+            <img src="img/portada/javier.webp" alt="" class="services-images on" loading="lazy">
+            <img src="img/portada/castillo.webp" alt="" class="services-images" loading="lazy">
+            <img src="img/portada/ujue.webp" alt="" class="services-images" loading="lazy">
+            <img src="img/portada/olite.webp" alt="" class="services-images" loading="lazy">
+          </div>
+        </div>
+      </div>
+
+      <div class="seccion logo-seccion" aria-hidden="true">
+        <p class="paragraph-title centro-txt">nos vemos en la clasificación</p>
+        <div class="logo-animation-holder fade-in-on-scroll"><div class="logo-text">Gon y Hander</div></div>
+      </div>
+
+      <footer class="pie-l">
+        <div class="pie-l-cols">
+          <div><p class="title-small">Juegos</p><button class="footer-link" data-ir="geo">Geografía</button><button class="footer-link" data-ir="his">Historia</button><button class="footer-link" data-ir="extra">Modos extra</button><button class="footer-link" data-ir="estudio">Estudiar</button></div>
+          <div><p class="title-small">Secciones</p><button class="footer-link" data-ir="marcador">Clasificación</button><button class="footer-link" data-ir="retos">Retos</button><button class="footer-link" data-ir="perfil">Perfil</button></div>
+          <div><p class="title-small">Datos</p><a class="footer-link" href="https://idena.navarra.es" target="_blank" rel="noopener">IDENA ↗</a><a class="footer-link" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap ↗</a><a class="footer-link" href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons ↗</a></div>
+        </div>
+        <p class="pie-l-cred">Mapas: IDENA · Gobierno de Navarra (CC BY 4.0) y OpenStreetMap (ODbL). Fotos de la portada, de Wikimedia Commons: Urbasa (art_es_anna, CC BY 2.0), Foz de Lumbier (Jsanchezes, CC BY-SA 3.0), Puente la Reina (Piotr Tysarczyk, CC BY-SA 3.0), Irati (LBM1948, CC BY-SA 4.0), Plaza del Castillo (Jean-Christophe Benoist, CC BY 3.0), Ujué (Adbar, CC BY-SA 3.0), Olite (Jorab, CC BY 3.0), Castillo de Javier (Aircraft, CC BY 4.0).</p>
+      </footer>
     </section>
 
     <!-- ============================================================ GEOGRAFÍA -->

@@ -20,11 +20,30 @@ const practica = (modo, f) => PR.leer("archivo", {})[`${modo}_${f}`] || null;
 const racha = (m, modo) => ON.rachaDe([...m.values()].filter((r) => r.modo === modo).map((r) => r.fecha));
 
 // ---------------------------------------------------------------- portada
+const IMG_JUEGO = { geo: "irati", his: "ujue" };
 registrar("inicio", pintarInicio);
+// sección «Cómo se juega»: al pasar por cada reto cambia la foto; al pulsarlo se juega el de hoy
+for (const b of document.querySelectorAll("#iServicios .services-text")) {
+  const marcar = () => {
+    for (const x of document.querySelectorAll("#iServicios .services-text")) x.classList.toggle("on", x === b);
+    document.querySelectorAll("#iServicios .services-images").forEach((im, k) => im.classList.toggle("on", String(k) === b.dataset.img));
+  };
+  b.addEventListener("pointerenter", marcar);
+  b.addEventListener("focus", marcar);
+  b.addEventListener("click", () => jugar(b.dataset.modo, hoy()));
+}
+document.getElementById("iJugar")?.addEventListener("click", (e) => { e.preventDefault(); $("iJuegos").scrollIntoView({ behavior: "smooth", block: "start" }); });
 async function pintarInicio() {
   const raiz = $("iJuegos");
-  const pintarCon = (m) => raiz.replaceChildren(...Object.values(JUEGOS).map((j) => h("article", { class: "juego-tarjeta juego-" + j.id, onclick: (e) => { if (!e.target.closest(".modo-chip")) ir(j.id); } },
-    h("div", { class: "juego-cab" }, h("span", { class: "letra-grande" }, j.letra), h("h2", {}, j.n)),
+  const lista = Object.values(JUEGOS);
+  const pintarCon = (m) => raiz.replaceChildren(...lista.map((j, i) => h("article", { class: "juego-tarjeta juego-" + j.id, onclick: (e) => { if (!e.target.closest(".modo-chip")) ir(j.id); } },
+    h("div", { class: "juego-imagen" },
+      h("img", { src: `img/portada/${IMG_JUEGO[j.id]}.webp`, alt: "", loading: "lazy", class: "project-image" }), h("div", { class: "overlay" }),
+      h("div", { class: "project-main" },
+        h("h2", { class: "diffrence" }, j.n),
+        h("p", { class: "project-category-text" }, `( ${modosDe(j.id).map((md) => (md.id === "his-fotos" ? "Fotos antiguas" : md.n)).join(" · ")} )`),
+        h("div", { class: "discover" }, h("span", { class: "paragraph-title" }, "Entrar ↗"))),
+      h("div", { class: "project-counter-holder" }, h("span", {}, i + 1), h("span", {}, "/"), h("span", {}, lista.length))),
     h("div", { class: "modo-chips" }, modosDe(j.id).map((md) => {
       const r = m?.get(`${md.id}_${hoy()}`);
       return h("button", { class: "modo-chip" + (r ? " hecho" : ""), onclick: () => (r ? ir("marcador", md.id) : jugar(md.id, hoy())) },
