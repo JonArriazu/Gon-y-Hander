@@ -277,11 +277,13 @@ async function generarSucesos(f) {
   const { db, F } = await ON.conectar();
   const elegidos = await elegirSucesos(f);
   const id = `his-sucesos_${f}`, retoRef = F.doc(db, "retos", id), solRef = F.doc(db, "soluciones", id);
-  await F.runTransaction(db, async (tx) => {
-    if ((await tx.get(retoRef)).exists()) return;
-    const us = await Promise.all(elegidos.map((c) => tx.get(F.doc(db, "usados", c.h))));
+  const creado = await F.runTransaction(db, async (tx) => {
+    if ((await tx.get(retoRef)).exists()) return false;
     tx.set(retoRef, { items: elegidos.map((c) => c.ev) });
     tx.set(solRef, { anios: elegidos.map((c) => c.anio) });
-    elegidos.forEach((c, i) => { if (!us[i].exists()) tx.set(F.doc(db, "usados", c.h), { fecha: f }); });
+    return true;
   });
+  // los sucesos usados (para no repetirlos otros días) van aparte: en la transacción pasarían del límite de comprobaciones de las reglas
+  if (creado) await Promise.all(elegidos.map((c) => F.getDoc(F.doc(db, "usados", c.h))
+    .then((d) => d.exists() || F.setDoc(F.doc(db, "usados", c.h), { fecha: f })).catch(() => {})));
 }

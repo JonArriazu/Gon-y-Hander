@@ -72,7 +72,7 @@ service cloud.firestore {
       // solo se ve después de haber fijado las respuestas
       // días cerrados: ya no son secreto (sirven para los duelos de Fotos)
       allow read: if dentro() && (exists(ruta('dias/' + id + '/envios/' + request.auth.uid)) || cerrado(id.split('_')[1]));
-      allow create: if cuentaReal() && id.matches('^his-sucesos_') && !exists(ruta('retos/' + id)) && existsAfter(ruta('retos/' + id))
+      allow create: if cuentaReal() && id.matches('^his-sucesos_[0-9]{4}-[0-9]{2}-[0-9]{2}$') && !exists(ruta('retos/' + id)) && existsAfter(ruta('retos/' + id))
         && request.resource.data.keys().hasOnly(['anios']) && request.resource.data.anios is list && request.resource.data.anios.size() == 10;
     }
     match /usados/{h} {
@@ -93,7 +93,7 @@ service cloud.firestore {
       allow create: if cuentaReal() && request.auth.uid == uid && fechaOk(f()) && yaEmpezo(f())
         && request.resource.data.keys().hasOnly(['respuestas', 'uid', 'ts']) && request.resource.data.uid == uid
         && request.resource.data.respuestas is list && request.resource.data.respuestas.size() <= 10
-        && (dia.matches('^geo-')
+        && (dia.matches('^geo-.*')
           ? (antesDe(f(), 24) && existsAfter(ruta('resultados/' + dia + '_' + uid)))
           : exists(ruta('retos/' + dia)) && request.resource.data.respuestas.size() == get(ruta('retos/' + dia)).data.items.size());
       allow delete: if admin();
