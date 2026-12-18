@@ -1,5 +1,5 @@
 // Funciona sin conexión: guarda la aplicación y los datos; los datos se actualizan en segundo plano.
-const CACHE = "gyh-v11";
+const CACHE = "gyh-v12";
 const ARCHIVOS = ["./", "index.html", "estilos.css", "icono.svg", "manifest.webmanifest", "datos/indice.json",
   "js/app.js", "js/datos.js", "js/mapa.js", "js/geometria.js", "js/azar.js", "js/preguntas.js", "js/progreso.js", "js/reto.js", "js/online.js", "js/pullas.js",
   "js/main.js", "js/comun.js", "js/portada.js", "js/marcador.js", "js/desafios.js", "js/historia.js"];

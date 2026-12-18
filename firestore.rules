@@ -23,15 +23,19 @@ service cloud.firestore {
         && pts(l[5]) && pts(l[6]) && pts(l[7]) && pts(l[8]) && pts(l[9]);
     }
     // historia: 100 puntos con un error de ±5 años; fuera, 100·e^(−(error−5)/escala)
-    function escala(modo, a) {
-      return modo == 'his-fotos' ? (a >= 1950 ? 8.0 : (a >= 1900 ? 12.0 : 20.0))
-        : (a >= 1900 ? 5.0 : (a >= 1800 ? 15.0 : (a >= 1500 ? 40.0 : 100.0)));
+    // Ojo: las reglas evalúan como mucho 1000 expresiones por petición y esto se repite 10 veces: tiene que ser corto.
+    // p: puntos que manda el aparato (redondeados); e: error en años; s: escala de la época
+    function okP(p, e, s) { return e <= 5 ? p == 100 : math.abs(p - 100.0 * math.pow(2.718281828459045, (5 - e) / s)) <= 1.5; }
+    function okF(p, r, a) { return okP(p, math.abs(r - a), a >= 1950 ? 8.0 : (a >= 1900 ? 12.0 : 20.0)); }
+    function okS(p, r, a) { return okP(p, math.abs(r - a), a >= 1900 ? 5.0 : (a >= 1800 ? 15.0 : (a >= 1500 ? 40.0 : 100.0))); }
+    function fotosOk(p, r, a) {
+      return okF(p[0], r[0], a[0]) && okF(p[1], r[1], a[1]) && okF(p[2], r[2], a[2]) && okF(p[3], r[3], a[3]) && okF(p[4], r[4], a[4])
+        && okF(p[5], r[5], a[5]) && okF(p[6], r[6], a[6]) && okF(p[7], r[7], a[7]) && okF(p[8], r[8], a[8]) && okF(p[9], r[9], a[9]);
     }
-    function ptsAnio(modo, r, a) {
-      let e = math.abs(r - a);
-      return e <= 5 ? 100 : math.round(100.0 * math.pow(2.718281828459045, -1.0 * (e - 5) / escala(modo, a)));
+    function sucesosOk(p, r, a) {
+      return okS(p[0], r[0], a[0]) && okS(p[1], r[1], a[1]) && okS(p[2], r[2], a[2]) && okS(p[3], r[3], a[3]) && okS(p[4], r[4], a[4])
+        && okS(p[5], r[5], a[5]) && okS(p[6], r[6], a[6]) && okS(p[7], r[7], a[7]) && okS(p[8], r[8], a[8]) && okS(p[9], r[9], a[9]);
     }
-    function okR(modo, rs, r, a, i) { return i >= a.size() || (r[i] is int && rs[i] is int && math.abs(rs[i] - ptsAnio(modo, r[i], a[i])) <= 1); }
 
     // ------------------------------------------------------------ jugadores: nombre público
     match /jugadores/{uid} {
@@ -110,16 +114,15 @@ service cloud.firestore {
     // geografía: los puntos se calculan en el aparato (distancia en el mapa)
     function geoOk(d) { return antesDe(d.fecha, 24) && diez(d.rondas) && d.puntos == suma(d.rondas); }
     // historia: se recalculan con las respuestas fijadas y la solución
+    // (las soluciones y las respuestas se pasan como argumentos para que se lean una sola vez, no en cada pregunta)
     function hisOk(d) {
-      let dia = d.modo + '_' + d.fecha;
-      let a = get(ruta('soluciones/' + dia)).data.anios;
-      let r = get(ruta('dias/' + dia + '/envios/' + d.uid)).data.respuestas;
-      let rs = d.rondas;
-      return antesDe(d.fecha, 24) && rs is list && rs.size() == a.size() && r.size() == a.size()
-        && okR(d.modo, rs, r, a, 0) && okR(d.modo, rs, r, a, 1) && okR(d.modo, rs, r, a, 2) && okR(d.modo, rs, r, a, 3) && okR(d.modo, rs, r, a, 4)
-        && okR(d.modo, rs, r, a, 5) && okR(d.modo, rs, r, a, 6) && okR(d.modo, rs, r, a, 7) && okR(d.modo, rs, r, a, 8) && okR(d.modo, rs, r, a, 9)
-        && (a.size() == 10 ? d.puntos == suma(rs) : (a.size() == 5 && d.puntos == suma(rs) * 2));
+      return antesDe(d.fecha, 24) && d.rondas is list && d.rondas.size() == 10
+        && d.puntos == d.rondas[0] + d.rondas[1] + d.rondas[2] + d.rondas[3] + d.rondas[4] + d.rondas[5] + d.rondas[6] + d.rondas[7] + d.rondas[8] + d.rondas[9]
+        && hisPts(d.modo == 'his-fotos', d.rondas, get(ruta('dias/' + d.modo + '_' + d.fecha + '/envios/' + d.uid)).data.respuestas,
+          get(ruta('soluciones/' + d.modo + '_' + d.fecha)).data.anios);
     }
+    // solo se aceptan los resultados del día, y todos los retos actuales tienen 10 preguntas
+    function hisPts(f, p, r, a) { return a.size() == 10 && r.size() == 10 && (f ? fotosOk(p, r, a) : sucesosOk(p, r, a)); }
 
     // ------------------------------------------------------------ ligas: grupos con código que filtran la clasificación
     match /ligas/{c} {

@@ -163,7 +163,7 @@ async function finalizar(resp, guardado) {
     try {
       await F.setDoc(F.doc(db, "resultados", `${S.id}_${uid}`), { modo: S.modo, fecha: S.fecha, uid, nombre: ON.nombre(), puntos, rondas, ts: F.serverTimestamp() });
       cuenta = true; ON.olvidarResultados();
-    } catch (e) { console.warn(e); }
+    } catch (e) { console.warn(e); toast("No se pudo guardar el resultado en la clasificación: " + (e.code || e.message)); }
   }
   if (!cuenta) { const a = PR.leer("archivo", {}); a[S.id] = { puntos, rondas }; PR.guardar("archivo", a); }
   if (S.duelo) await ON.responderDuelo(S.duelo, { puntos, rondas, det: resp.map(fmtAnio) });
